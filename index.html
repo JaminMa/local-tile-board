@@ -11,6 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 
 <body>
@@ -20,13 +21,7 @@
       <div class="topbar-left">
         <div class="brand" title="Local Tile Board">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="8" height="8" rx="2"></rect>
-              <rect x="13" y="5" width="8" height="6" rx="2"></rect>
-              <rect x="4" y="14" width="9" height="7" rx="2"></rect>
-              <rect x="15" y="13" width="6" height="8" rx="2"></rect>
-            </svg>
+            <img src="favicon.svg" alt="App Logo" width="18" height="18" />
           </span>
           <span class="brand-name">Local Tile Board</span>
         </div>
@@ -54,7 +49,8 @@
           <span>Auto-Save</span>
         </button>
 
-        <button class="btn btn-save" id="manualSaveBtn" type="button" hidden title="Save changes to localStorage (Ctrl+S)">
+        <button class="btn btn-save" id="manualSaveBtn" type="button" hidden
+          title="Save changes to localStorage (Ctrl+S)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
@@ -62,7 +58,8 @@
           <span id="manualSaveLabel">Saved</span>
         </button>
 
-        <button class="btn btn-discard" id="discardChangesBtn" type="button" hidden title="Discard unsaved changes and reload last saved state">
+        <button class="btn btn-discard" id="discardChangesBtn" type="button" hidden
+          title="Discard unsaved changes and reload last saved state">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
@@ -85,7 +82,8 @@
 
         <div class="toolbar-divider" aria-hidden="true"></div>
 
-        <button class="btn btn-ghost" id="exportPngBtn" type="button" title="Export current tab as trimmed PNG (transparent background)">
+        <button class="btn btn-ghost" id="exportPngBtn" type="button"
+          title="Export current tab as trimmed PNG (transparent background)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -116,7 +114,8 @@
         </button>
         <input type="file" id="importFileInput" accept="application/json,.json" hidden />
 
-        <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button" title="Clear localStorage data and reset board">
+        <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button"
+          title="Clear localStorage data and reset board">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
             <polyline points="1 4 1 10 7 10"></polyline>
@@ -161,7 +160,8 @@
       <div class="statusbar-left">
         <span id="statusStats">0 tiles</span>
         <span class="dot-sep" aria-hidden="true">•</span>
-        <span class="hint-text">Double-click canvas to add • Drag edge dots to connect tiles • Click a line to change style</span>
+        <span class="hint-text">Double-click canvas to add • Drag edge dots to connect tiles • Click a line to change
+          style</span>
       </div>
       <div class="statusbar-right">
         <span class="saved-indicator" id="savedIndicator">Saved locally</span>
@@ -252,32 +252,41 @@
   <!-- Connection Action Toolbar (anchored dynamically) -->
   <div class="conn-toolbar" id="connToolbar" hidden role="toolbar" aria-label="Connection options">
     <div class="conn-type-group" role="group" aria-label="Connection style">
-      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="arrow" title="Solid Arrow" aria-label="Solid Arrow">
-        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="arrow" title="Solid Arrow"
+        aria-label="Solid Arrow">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <line x1="2" y1="6" x2="15" y2="6"></line>
           <polyline points="11 2.5 15.5 6 11 9.5"></polyline>
         </svg>
       </button>
-      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="solid" title="Solid Line" aria-label="Solid Line">
-        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="solid" title="Solid Line"
+        aria-label="Solid Line">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round">
           <line x1="2.5" y1="6" x2="15.5" y2="6"></line>
         </svg>
       </button>
-      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted-arrow" title="Dotted Arrow" aria-label="Dotted Arrow">
-        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted-arrow" title="Dotted Arrow"
+        aria-label="Dotted Arrow">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <line x1="2" y1="6" x2="11" y2="6" stroke-dasharray="1 3.5"></line>
           <polyline points="11 2.5 15.5 6 11 9.5"></polyline>
         </svg>
       </button>
-      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted" title="Dotted Line" aria-label="Dotted Line">
-        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted" title="Dotted Line"
+        aria-label="Dotted Line">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round">
           <line x1="2.5" y1="6" x2="15.5" y2="6" stroke-dasharray="1 3.5"></line>
         </svg>
       </button>
     </div>
     <span class="conn-toolbar-sep" aria-hidden="true"></span>
     <button type="button" class="conn-toolbar-btn" id="connFlipBtn" title="Flip arrow direction">⇄ Flip</button>
-    <button type="button" class="conn-toolbar-btn danger" id="connDeleteBtn" title="Delete connection (Delete)">Delete</button>
+    <button type="button" class="conn-toolbar-btn danger" id="connDeleteBtn"
+      title="Delete connection (Delete)">Delete</button>
   </div>
 
   <!-- Toast Container -->
