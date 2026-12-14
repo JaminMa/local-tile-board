@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Tile Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Toolbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="Local Tile Board">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="8" height="8" rx="2"></rect>
+              <rect x="13" y="5" width="8" height="6" rx="2"></rect>
+              <rect x="4" y="14" width="9" height="7" rx="2"></rect>
+              <rect x="15" y="13" width="6" height="8" rx="2"></rect>
+            </svg>
+          </span>
+          <span class="brand-name">Local Tile Board</span>
+        </div>
+
+        <nav class="tabs-bar" id="tabsBar" aria-label="Canvas categories"></nav>
+
+        <button class="btn-icon-add-tab" id="addTabBtn" type="button" title="Add new tab" aria-label="Add new tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-toggle" id="autoSaveToggleBtn" type="button" aria-pressed="true"
+          title="Toggle auto-save to localStorage">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Auto-Save</span>
+        </button>
+
+        <button class="btn btn-save" id="manualSaveBtn" type="button" hidden title="Save changes to localStorage (Ctrl+S)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="manualSaveLabel">Saved</span>
+        </button>
+
+        <button class="btn btn-discard" id="discardChangesBtn" type="button" hidden title="Discard unsaved changes and reload last saved state">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <polyline points="3 3 3 8 8 8"></polyline>
+          </svg>
+          <span>Discard</span>
+        </button>
+
+        <button class="btn btn-toggle" id="snapToggleBtn" type="button" aria-pressed="false"
+          title="Toggle snap-to-grid (G)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Snap Grid</span>
+        </button>
+
+        <div class="toolbar-divider" aria-hidden="true"></div>
+
+        <button class="btn btn-ghost" id="exportPngBtn" type="button" title="Export current tab as trimmed PNG (transparent background)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span class="hide-sm">Export PNG</span>
+        </button>
+
+        <button class="btn btn-ghost" id="exportBtn" type="button" title="Export all tabs and tiles as JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="hide-sm">Export JSON</span>
+        </button>
+
+        <button class="btn btn-ghost" id="importBtn" type="button" title="Import board data from JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span class="hide-sm">Import JSON</span>
+        </button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+        <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button" title="Clear localStorage data and reset board">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span class="hide-sm">Reset</span>
+        </button>
+
+        <button class="btn btn-primary" id="newTileBtn" type="button" title="Add new tile (N)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Tile</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Free-form Canvas Viewport -->
+    <main class="canvas-viewport" id="canvasViewport">
+      <div class="canvas-surface" id="canvasSurface">
+        <svg class="connections-layer" id="connectionsLayer" aria-hidden="true"></svg>
+        <!-- Empty state hint when tab has no tiles -->
+        <div class="canvas-empty" id="canvasEmpty" hidden>
+          <div class="empty-card">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </div>
+            <h2>Empty canvas</h2>
+            <p>Double-click anywhere on the canvas or click <strong>New Tile</strong> to drop your first tile.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Subtle Bottom Status Hint -->
+    <footer class="statusbar">
+      <div class="statusbar-left">
+        <span id="statusStats">0 tiles</span>
+        <span class="dot-sep" aria-hidden="true">•</span>
+        <span class="hint-text">Double-click canvas to add • Drag edge dots to connect tiles • Click a line to change style</span>
+      </div>
+      <div class="statusbar-right">
+        <span class="saved-indicator" id="savedIndicator">Saved locally</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Create / Edit Tile Modal -->
+  <div class="modal-backdrop" id="tileModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tileModalTitle">
+      <div class="modal-header">
+        <h2 id="tileModalTitle">New Tile</h2>
+        <button class="btn-icon" id="tileModalCloseBtn" type="button" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="tileForm" class="modal-body">
+        <div class="form-group">
+          <label for="tileTitleInput">Header <span class="required-mark">*</span></label>
+          <input type="text" id="tileTitleInput" name="title" placeholder="e.g., Project brainstorm" maxlength="140"
+            required autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="tileBodyInput">Body <span class="optional-tag">(optional, Markdown &amp;
+                checkboxes)</span></label>
+            <div class="md-quick-actions">
+              <button type="button" class="chip-btn" id="insertCheckboxBtn" title="Insert checklist item">- [ ]
+                Item</button>
+              <button type="button" class="chip-btn" id="insertBoldBtn" title="Insert bold text">**B**</button>
+              <button type="button" class="chip-btn" id="insertCodeBtn" title="Insert inline code">`code`</button>
+            </div>
+          </div>
+          <textarea id="tileBodyInput" name="body" rows="6"
+            placeholder="- [ ] First item&#10;- [ ] Second item&#10;&#10;Supports **bold**, *italic*, `code`, lists, and [links](https://example.com)."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Color</label>
+          <div class="color-picker-row" id="modalColorPicker" role="radiogroup" aria-label="Tile color"></div>
+        </div>
+
+        <div class="form-row-meta" id="modalSizeRow" hidden>
+          <span class="size-meta-text" id="modalSizeMeta">Custom size applied</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetAutoSizeBtn">Reset to Auto-fit</button>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="tileModalCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="tileModalSubmitBtn">Save Tile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tab Name / Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle">Confirm</h2>
+        <button class="btn-icon" id="confirmModalCloseBtn" type="button" aria-label="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirmModalMessage"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmAcceptBtn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Color Popover (anchored dynamically) -->
+  <div class="color-popover" id="colorPopover" hidden role="dialog" aria-label="Choose tile color"></div>
+
+  <!-- Connection Action Toolbar (anchored dynamically) -->
+  <div class="conn-toolbar" id="connToolbar" hidden role="toolbar" aria-label="Connection options">
+    <div class="conn-type-group" role="group" aria-label="Connection style">
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="arrow" title="Solid Arrow" aria-label="Solid Arrow">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="2" y1="6" x2="15" y2="6"></line>
+          <polyline points="11 2.5 15.5 6 11 9.5"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="solid" title="Solid Line" aria-label="Solid Line">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="2.5" y1="6" x2="15.5" y2="6"></line>
+        </svg>
+      </button>
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted-arrow" title="Dotted Arrow" aria-label="Dotted Arrow">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="2" y1="6" x2="11" y2="6" stroke-dasharray="1 3.5"></line>
+          <polyline points="11 2.5 15.5 6 11 9.5"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="conn-toolbar-btn conn-type-btn" data-conn-type="dotted" title="Dotted Line" aria-label="Dotted Line">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="2.5" y1="6" x2="15.5" y2="6" stroke-dasharray="1 3.5"></line>
+        </svg>
+      </button>
+    </div>
+    <span class="conn-toolbar-sep" aria-hidden="true"></span>
+    <button type="button" class="conn-toolbar-btn" id="connFlipBtn" title="Flip arrow direction">⇄ Flip</button>
+    <button type="button" class="conn-toolbar-btn danger" id="connDeleteBtn" title="Delete connection (Delete)">Delete</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
