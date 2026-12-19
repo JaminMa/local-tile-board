@@ -6,6 +6,14 @@ A zero-build, dark-themed free-form tile board designed to run directly on **Git
 
 This app is **local-first**—there is no backend, database, or login required. Everything (tabs, tile titles, bodies, colors, coordinates, custom sizes, connections, snap-to-grid, and auto-save preference) is stored directly in your browser's `localStorage` and can be exported or imported anytime as a local `.json` backup. You can also toggle **Auto-Save** off in the toolbar and save manually with **Save** (`Ctrl/Cmd + S`).
 
+> [!WARNING]
+> **Your board can be lost if Chrome is configured to clear site data on exit.** If Chrome's *"Delete data sites have saved to your device when you close all windows"* option is enabled, everything stored in `localStorage` — including all of your tabs and tiles — is permanently deleted when you close your browser. To avoid data loss, do one of the following:
+>
+> - Go to **Settings → Site settings → On-device site data** (`chrome://settings/content/siteData`) and select **"Allow sites to save data on your device"**, **or**
+> - Add your GitHub Pages URL to the **Allowed to save data** exception list on the same `chrome://settings/content/siteData` page.
+>
+> As a safety net regardless of these settings, use **Export JSON** regularly to keep a local `.json` backup you can re-import at any time.
+
 ## Features
 
 - **Free-form Canvas**: Drag and arrange tiles anywhere on an expandable dot-grid canvas (`Snap Grid` toggle included).
@@ -37,3 +45,4 @@ This app is **local-first**—there is no backend, database, or login required. 
 2. Go to **Settings → Pages** in your repository.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch** and select your main branch (`/ (root)`).
 4. Save—your board will be live in about a minute with no build step required.
+
