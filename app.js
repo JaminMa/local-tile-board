@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "local_tile_board_v1";
+  // Storage keys are version-agnostic; the schema version lives in the
+  // stored value's `version` field instead.
+  const STORAGE_KEY = "local_tile_board_data";
+  const SETTINGS_KEY = "local_tile_board_settings";
+  const BOARD_VERSION = 1;
+  const SETTINGS_VERSION = 1;
   const GRID_SIZE = 24;
   const MIN_TILE_WIDTH = 200;
   const MIN_TILE_HEIGHT = 92;
@@ -97,6 +102,7 @@
   const importFileInput = document.getElementById("importFileInput");
   const resetBtn = document.getElementById("resetBtn");
   const newTileBtn = document.getElementById("newTileBtn");
+  const helpBtn = document.getElementById("helpBtn");
 
   const canvasViewport = document.getElementById("canvasViewport");
   const canvasSurface = document.getElementById("canvasSurface");
@@ -121,6 +127,11 @@
   const insertBoldBtn = document.getElementById("insertBoldBtn");
   const insertCodeBtn = document.getElementById("insertCodeBtn");
 
+  // Help Modal
+  const helpModalBackdrop = document.getElementById("helpModalBackdrop");
+  const helpModalCloseBtn = document.getElementById("helpModalCloseBtn");
+  const helpModalDoneBtn = document.getElementById("helpModalDoneBtn");
+
   // Confirm Modal
   const confirmModalBackdrop = document.getElementById("confirmModalBackdrop");
   const confirmModalTitle = document.getElementById("confirmModalTitle");
@@ -137,8 +148,17 @@
   const connDeleteBtn = document.getElementById("connDeleteBtn");
   const toastContainer = document.getElementById("toastContainer");
 
-  // ==================== STATE ====================
-  let state = loadState();
+  const isFirstVisit = (() => {
+    try {
+      return localStorage.getItem(SETTINGS_KEY) === null;
+    } catch (err) {
+      // Storage unavailable — treat as first visit so the intro is shown
+      return true;
+    }
+  })();
+
+  const settings = loadSettings();
+  let board = loadBoard();
   let editingTileId = null;
   let pendingCoords = null;
   let modalSelectedColor = "slate";
@@ -167,10 +187,10 @@
   }
 
   function getActiveTab() {
-    let tab = state.tabs.find((t) => t.id === state.activeTabId);
-    if (!tab && state.tabs.length > 0) {
-      tab = state.tabs[0];
-      state.activeTabId = tab.id;
+    let tab = board.tabs.find((t) => t.id === board.activeTabId);
+    if (!tab && board.tabs.length > 0) {
+      tab = board.tabs[0];
+      board.activeTabId = tab.id;
     }
     return tab || null;
   }
@@ -235,101 +255,58 @@
   }
 
   // ==================== PERSISTENCE ====================
-  function createDefaultState() {
-    const now = Date.now();
+  // Settings (auto-save & snap-to-grid) live in their own storage key so they
+  // survive board clears and are not part of JSON exports/imports.
+  function loadSettings() {
+    try {
+      const saved = localStorage.getItem(SETTINGS_KEY);
+      if (!saved) return { snapToGrid: false, autoSave: true };
+      const parsed = JSON.parse(saved);
+      // Future schema migrations would branch on parsed.version here
+      return {
+        snapToGrid: Boolean(parsed?.snapToGrid),
+        autoSave: parsed?.autoSave === undefined ? true : Boolean(parsed.autoSave)
+      };
+    } catch (err) {
+      console.error("Failed to load settings:", err);
+      return { snapToGrid: false, autoSave: true };
+    }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({
+          version: SETTINGS_VERSION,
+          snapToGrid: settings.snapToGrid,
+          autoSave: settings.autoSave
+        })
+      );
+    } catch (err) {
+      console.error("Failed to save settings:", err);
+    }
+  }
+
+  function createDefaultBoard() {
     const tab1Id = uid("tab");
-    const tab2Id = uid("tab");
-    const tile1Id = uid("tile");
-    const tile2Id = uid("tile");
-    const tile3Id = uid("tile");
     return {
-      version: 1,
+      version: BOARD_VERSION,
       activeTabId: tab1Id,
-      snapToGrid: false,
-      autoSave: true,
       tabs: [
         {
           id: tab1Id,
-          name: "Workspace",
-          tiles: [
-            {
-              id: tile1Id,
-              title: "Welcome to Local Tile Board",
-              body: "- [ ] Drag tiles anywhere on the canvas\n- [ ] Drag edge dots to connect tiles\n- [ ] Saved locally in `localStorage` (toggle Auto-Save on/off in the toolbar)\n\nDouble-click any tile to edit, or double-click empty space to drop a new one.",
-              color: "indigo",
-              x: 48,
-              y: 48,
-              width: null,
-              height: null,
-              zIndex: 1,
-              createdAt: now,
-              updatedAt: now
-            },
-            {
-              id: tile2Id,
-              title: "Color-coded & Markdown ready",
-              body: "Use the **color dot** in a tile header to group or highlight tiles however you like—for example:\n\n- **Amber** for drafts or ideas\n- **Emerald** for ready items\n- **Rose** for high-priority notes",
-              color: "emerald",
-              x: 552,
-              y: 72,
-              width: null,
-              height: null,
-              zIndex: 2,
-              createdAt: now,
-              updatedAt: now
-            },
-            {
-              id: tile3Id,
-              title: "Header-only quick reminder (optional body)",
-              body: "",
-              color: "amber",
-              x: 552,
-              y: 324,
-              width: null,
-              height: null,
-              zIndex: 3,
-              createdAt: now,
-              updatedAt: now
-            }
-          ],
-          connections: [
-            {
-              id: uid("conn"),
-              fromTileId: tile1Id,
-              fromSide: "right",
-              toTileId: tile2Id,
-              toSide: "left",
-              type: "arrow"
-            }
-          ]
-        },
-        {
-          id: tab2Id,
-          name: "Ideas",
-          tiles: [
-            {
-              id: uid("tile"),
-              title: "Weekend project brainstorm",
-              body: "- [ ] Sketch UI layout\n- [ ] Test Snap Grid mode (`G`)\n- [ ] Export JSON backup",
-              color: "violet",
-              x: 72,
-              y: 60,
-              width: null,
-              height: null,
-              zIndex: 1,
-              createdAt: now,
-              updatedAt: now
-            }
-          ],
+          name: "Board 1",
+          tiles: [],
           connections: []
         }
       ]
     };
   }
 
-  function normalizeState(raw) {
+  function normalizeBoard(raw) {
     if (!raw || typeof raw !== "object" || !Array.isArray(raw.tabs) || raw.tabs.length === 0) {
-      return createDefaultState();
+      return createDefaultBoard();
     }
 
     const tabs = raw.tabs
@@ -393,42 +370,40 @@
       });
 
     if (tabs.length === 0) {
-      return createDefaultState();
+      return createDefaultBoard();
     }
 
     const activeTabId = tabs.some((t) => t.id === raw.activeTabId) ? raw.activeTabId : tabs[0].id;
     return {
-      version: 1,
+      version: BOARD_VERSION,
       activeTabId,
-      snapToGrid: Boolean(raw.snapToGrid),
-      autoSave: raw.autoSave === undefined ? true : Boolean(raw.autoSave),
       tabs
     };
   }
 
-  function loadState() {
+  function loadBoard() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) {
-        const fresh = createDefaultState();
+        const fresh = createDefaultBoard();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
         return fresh;
       }
-      return normalizeState(JSON.parse(saved));
+      return normalizeBoard(JSON.parse(saved));
     } catch (err) {
-      console.error("Failed to load board state:", err);
-      return createDefaultState();
+      console.error("Failed to load board:", err);
+      return createDefaultBoard();
     }
   }
 
   function updateSaveUI() {
-    autoSaveToggleBtn.setAttribute("aria-pressed", String(state.autoSave));
-    manualSaveBtn.hidden = state.autoSave;
-    discardChangesBtn.hidden = state.autoSave;
+    autoSaveToggleBtn.setAttribute("aria-pressed", String(settings.autoSave));
+    manualSaveBtn.hidden = settings.autoSave;
+    discardChangesBtn.hidden = settings.autoSave;
 
     savedIndicator.classList.remove("unsaved", "manual-clean");
 
-    if (state.autoSave) {
+    if (settings.autoSave) {
       savedIndicator.textContent = "Auto-saved locally";
       return;
     }
@@ -449,9 +424,9 @@
     }
   }
 
-  function commitStateToStorage() {
+  function commitBoardToStorage() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
       hasUnsavedChanges = false;
       updateSaveUI();
       savedIndicator.style.opacity = "1";
@@ -463,16 +438,16 @@
       }, 1200);
       return true;
     } catch (err) {
-      console.error("Failed to save board state:", err);
+      console.error("Failed to save board:", err);
       savedIndicator.textContent = "Storage error";
       showToast("Could not save to localStorage (quota exceeded or blocked).");
       return false;
     }
   }
 
-  function saveState() {
-    if (state.autoSave) {
-      commitStateToStorage();
+  function saveBoard() {
+    if (settings.autoSave) {
+      commitBoardToStorage();
     } else {
       hasUnsavedChanges = true;
       updateSaveUI();
@@ -681,8 +656,8 @@
   function renderTabs() {
     tabsBar.innerHTML = "";
 
-    state.tabs.forEach((tab) => {
-      const isActive = tab.id === state.activeTabId;
+    board.tabs.forEach((tab) => {
+      const isActive = tab.id === board.activeTabId;
       const isRenaming = tab.id === renamingTabId;
 
       const tabEl = document.createElement("div");
@@ -706,7 +681,7 @@
           const nextName = input.value.trim();
           if (nextName && nextName !== tab.name) {
             tab.name = nextName;
-            saveState();
+            saveBoard();
           }
           renamingTabId = null;
           renderTabs();
@@ -761,7 +736,7 @@
       });
       actions.appendChild(renameBtn);
 
-      if (state.tabs.length > 1) {
+      if (board.tabs.length > 1) {
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "tab-action-btn delete";
@@ -778,11 +753,11 @@
       tabEl.appendChild(actions);
 
       tabEl.addEventListener("click", () => {
-        if (state.activeTabId !== tab.id) {
-          state.activeTabId = tab.id;
+        if (board.activeTabId !== tab.id) {
+          board.activeTabId = tab.id;
           closeColorPopover();
           closeConnToolbar();
-          saveState();
+          saveBoard();
           renderAll();
         }
       });
@@ -799,8 +774,8 @@
 
   // ==================== RENDERING: CANVAS & TILES ====================
   function updateSnapUI() {
-    snapToggleBtn.setAttribute("aria-pressed", String(state.snapToGrid));
-    canvasSurface.classList.toggle("snap-active", state.snapToGrid);
+    snapToggleBtn.setAttribute("aria-pressed", String(settings.snapToGrid));
+    canvasSurface.classList.toggle("snap-active", settings.snapToGrid);
   }
 
   function updateStatusBar(tab) {
@@ -928,7 +903,7 @@
 
           currentTile.body = toggleCheckboxInMarkdown(currentTile.body, cbIndex);
           currentTile.updatedAt = Date.now();
-          saveState();
+          saveBoard();
           renderCanvas();
         }
       });
@@ -1243,17 +1218,17 @@
       selectedConnId = null;
       connToolbar.hidden = true;
     }
-    saveState();
+    saveBoard();
     updateStatusBar(tab);
     renderConnections();
 
     showToast("Connection removed", {
       undoLabel: "Undo",
       onUndo: () => {
-        if (!state.tabs.some((t) => t.id === tab.id)) return;
+        if (!board.tabs.some((t) => t.id === tab.id)) return;
         tab.connections.splice(Math.min(idx, tab.connections.length), 0, removed);
-        state.activeTabId = tab.id;
-        saveState();
+        board.activeTabId = tab.id;
+        saveBoard();
         renderAll();
       }
     });
@@ -1351,7 +1326,7 @@
           if (existing) {
             existing.fromSide = side;
             existing.toSide = hoveredTarget.toSide;
-            saveState();
+            saveBoard();
             renderConnections();
             showToast("Updated connection anchor");
             return;
@@ -1366,7 +1341,7 @@
             type: "arrow"
           };
           tab.connections.push(conn);
-          saveState();
+          saveBoard();
           updateStatusBar(tab);
           renderConnections();
           showToast("Connected tiles (click line to change style)");
@@ -1399,7 +1374,7 @@
     if ((tile.zIndex || 1) < maxZ || tab.tiles.length === 1) {
       tile.zIndex = maxZ + 1;
       if (el) el.style.zIndex = String(tile.zIndex);
-      saveState();
+      saveBoard();
     }
   }
 
@@ -1441,7 +1416,7 @@
         let nextX = Math.max(CANVAS_MIN_PADDING, startX + dx);
         let nextY = Math.max(CANVAS_MIN_PADDING, startY + dy);
 
-        if (state.snapToGrid) {
+        if (settings.snapToGrid) {
           nextX = Math.max(GRID_SIZE, snapValue(nextX));
           nextY = Math.max(GRID_SIZE, snapValue(nextY));
         }
@@ -1461,7 +1436,7 @@
 
         if (isDragging) {
           el.classList.remove("dragging");
-          saveState();
+          saveBoard();
           updateCanvasBounds();
         }
       };
@@ -1481,7 +1456,7 @@
 
       tile.width = null;
       tile.height = null;
-      saveState();
+      saveBoard();
       renderCanvas();
       showToast("Tile reset to auto-fit size");
     });
@@ -1521,7 +1496,7 @@
         let nextW = Math.max(MIN_TILE_WIDTH, Math.round(startW + dx));
         let nextH = Math.max(MIN_TILE_HEIGHT, Math.round(startH + dy));
 
-        if (state.snapToGrid) {
+        if (settings.snapToGrid) {
           nextW = Math.max(MIN_TILE_WIDTH, snapValue(nextW));
           nextH = Math.max(MIN_TILE_HEIGHT, snapValue(nextH));
         }
@@ -1541,7 +1516,7 @@
         tileEl.classList.remove("resizing");
 
         if (resized) {
-          saveState();
+          saveBoard();
           updateCanvasBounds();
         }
       };
@@ -1626,12 +1601,12 @@
   }
 
   function getDefaultSpawnPosition(tab) {
-    const step = state.snapToGrid ? GRID_SIZE : 28;
+    const step = settings.snapToGrid ? GRID_SIZE : 28;
     const baseX = canvasViewport.scrollLeft + 48;
     const baseY = canvasViewport.scrollTop + 48;
 
-    let x = state.snapToGrid ? Math.max(GRID_SIZE, snapValue(baseX)) : baseX;
-    let y = state.snapToGrid ? Math.max(GRID_SIZE, snapValue(baseY)) : baseY;
+    let x = settings.snapToGrid ? Math.max(GRID_SIZE, snapValue(baseX)) : baseX;
+    let y = settings.snapToGrid ? Math.max(GRID_SIZE, snapValue(baseY)) : baseY;
 
     // Avoid stacking directly on top of an existing tile at exact same coordinates
     let attempts = 0;
@@ -1675,7 +1650,7 @@
       let spawn = pendingCoords;
       if (!spawn) {
         spawn = getDefaultSpawnPosition(tab);
-      } else if (state.snapToGrid) {
+      } else if (settings.snapToGrid) {
         spawn = {
           x: Math.max(GRID_SIZE, snapValue(spawn.x)),
           y: Math.max(GRID_SIZE, snapValue(spawn.y))
@@ -1697,7 +1672,7 @@
       });
     }
 
-    saveState();
+    saveBoard();
     closeTileModal();
     renderAll();
   }
@@ -1708,7 +1683,7 @@
     if (!orig) return;
 
     const now = Date.now();
-    const offset = state.snapToGrid ? GRID_SIZE : 28;
+    const offset = settings.snapToGrid ? GRID_SIZE : 28;
     const copy = {
       ...orig,
       id: uid("tile"),
@@ -1720,7 +1695,7 @@
     };
 
     tab.tiles.push(copy);
-    saveState();
+    saveBoard();
     renderAll();
     showToast("Tile duplicated");
   }
@@ -1741,14 +1716,14 @@
       );
     }
     closeConnToolbar();
-    saveState();
+    saveBoard();
     renderAll();
 
     showToast(`Deleted "${removed.title}"`, {
       undoLabel: "Undo",
       onUndo: () => {
-        if (!state.tabs.some((t) => t.id === tab.id)) {
-          state.tabs.push(tab);
+        if (!board.tabs.some((t) => t.id === tab.id)) {
+          board.tabs.push(tab);
         }
         tab.tiles.splice(Math.min(index, tab.tiles.length), 0, removed);
         if (removedConns.length > 0) {
@@ -1759,8 +1734,8 @@
             }
           });
         }
-        state.activeTabId = tab.id;
-        saveState();
+        board.activeTabId = tab.id;
+        saveBoard();
         renderAll();
       }
     });
@@ -1791,7 +1766,7 @@
         e.stopPropagation();
         tile.color = c.id;
         tile.updatedAt = Date.now();
-        saveState();
+        saveBoard();
         closeColorPopover();
         renderCanvas();
       });
@@ -1819,45 +1794,45 @@
     const newId = uid("tab");
     const newTab = {
       id: newId,
-      name: `Board ${state.tabs.length + 1}`,
+      name: `Board ${board.tabs.length + 1}`,
       tiles: [],
       connections: []
     };
-    state.tabs.push(newTab);
-    state.activeTabId = newId;
+    board.tabs.push(newTab);
+    board.activeTabId = newId;
     renamingTabId = newId;
-    saveState();
+    saveBoard();
     renderAll();
   }
 
   function handleDeleteTab(tabId) {
-    if (state.tabs.length <= 1) {
+    if (board.tabs.length <= 1) {
       showToast("At least one tab is required.");
       return;
     }
 
-    const idx = state.tabs.findIndex((t) => t.id === tabId);
+    const idx = board.tabs.findIndex((t) => t.id === tabId);
     if (idx === -1) return;
-    const targetTab = state.tabs[idx];
+    const targetTab = board.tabs[idx];
 
     const performDelete = () => {
-      const deletedIndex = state.tabs.findIndex((t) => t.id === tabId);
+      const deletedIndex = board.tabs.findIndex((t) => t.id === tabId);
       if (deletedIndex === -1) return;
-      const [removed] = state.tabs.splice(deletedIndex, 1);
+      const [removed] = board.tabs.splice(deletedIndex, 1);
 
-      if (state.activeTabId === tabId) {
-        const nextTab = state.tabs[Math.max(0, deletedIndex - 1)] || state.tabs[0];
-        state.activeTabId = nextTab.id;
+      if (board.activeTabId === tabId) {
+        const nextTab = board.tabs[Math.max(0, deletedIndex - 1)] || board.tabs[0];
+        board.activeTabId = nextTab.id;
       }
-      saveState();
+      saveBoard();
       renderAll();
 
       showToast(`Deleted tab "${removed.name}"`, {
         undoLabel: "Undo",
         onUndo: () => {
-          state.tabs.splice(Math.min(deletedIndex, state.tabs.length), 0, removed);
-          state.activeTabId = removed.id;
-          saveState();
+          board.tabs.splice(Math.min(deletedIndex, board.tabs.length), 0, removed);
+          board.activeTabId = removed.id;
+          saveBoard();
           renderAll();
         }
       });
@@ -1888,6 +1863,16 @@
   function closeConfirmModal() {
     confirmModalBackdrop.hidden = true;
     confirmCallback = null;
+  }
+
+  // ==================== HELP MODAL ====================
+  function openHelpModal() {
+    helpModalBackdrop.hidden = false;
+    requestAnimationFrame(() => helpModalDoneBtn.focus());
+  }
+
+  function closeHelpModal() {
+    helpModalBackdrop.hidden = true;
   }
 
   // ==================== EXPORT / IMPORT (JSON & PNG) ====================
@@ -2362,7 +2347,7 @@
   }
 
   function exportBoardJson() {
-    const payload = JSON.stringify(state, null, 2);
+    const payload = JSON.stringify(board, null, 2);
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const dateStr = new Date().toISOString().slice(0, 10);
@@ -2388,7 +2373,7 @@
           showToast("Invalid backup file: missing tabs.");
           return;
         }
-        const normalized = normalizeState(parsed);
+        const normalized = normalizeBoard(parsed);
         const tileTotal = normalized.tabs.reduce((sum, t) => sum + t.tiles.length, 0);
 
         openConfirmModal(
@@ -2396,8 +2381,8 @@
           `Replace your current workspace with ${normalized.tabs.length} ${normalized.tabs.length === 1 ? "tab" : "tabs"} and ${tileTotal} ${tileTotal === 1 ? "tile" : "tiles"}?`,
           "Import",
           () => {
-            state = normalized;
-            saveState();
+            board = normalized;
+            saveBoard();
             renderAll();
             showToast("Board imported successfully");
           }
@@ -2457,10 +2442,11 @@
   newTileBtn.addEventListener("click", () => openCreateTileModal(null));
 
   autoSaveToggleBtn.addEventListener("click", () => {
-    state.autoSave = !state.autoSave;
-    if (commitStateToStorage()) {
+    settings.autoSave = !settings.autoSave;
+    saveSettings();
+    if (commitBoardToStorage()) {
       showToast(
-        state.autoSave
+        settings.autoSave
           ? "Auto-save enabled"
           : "Auto-save disabled — use Save (Ctrl+S) to keep changes"
       );
@@ -2468,7 +2454,7 @@
   });
 
   manualSaveBtn.addEventListener("click", () => {
-    if (commitStateToStorage()) {
+    if (commitBoardToStorage()) {
       showToast("Saved board to localStorage");
     }
   });
@@ -2483,7 +2469,7 @@
         closeColorPopover();
         closeConnToolbar();
         hasUnsavedChanges = false;
-        state = loadState();
+        board = loadBoard();
         renderAll();
         showToast("Discarded unsaved changes");
       }
@@ -2491,10 +2477,11 @@
   });
 
   snapToggleBtn.addEventListener("click", () => {
-    state.snapToGrid = !state.snapToGrid;
-    saveState();
+    settings.snapToGrid = !settings.snapToGrid;
+    saveSettings();
+    saveBoard();
     updateSnapUI();
-    showToast(state.snapToGrid ? "Snap to grid enabled" : "Snap to grid disabled");
+    showToast(settings.snapToGrid ? "Snap to grid enabled" : "Snap to grid disabled");
   });
 
   exportPngBtn.addEventListener("click", exportTabPng);
@@ -2510,9 +2497,9 @@
 
   resetBtn.addEventListener("click", () => {
     openConfirmModal(
-      "Reset Local Data",
-      "Clear all saved data in localStorage (tabs, tiles, connections, and settings) and restore the default starter board? This cannot be undone.",
-      "Reset Data",
+      "Clear Board",
+      "Delete all tabs, tiles, and connections and start with an empty board? This cannot be undone.",
+      "Clear Board",
       () => {
         try {
           localStorage.removeItem(STORAGE_KEY);
@@ -2522,9 +2509,10 @@
         closeColorPopover();
         closeConnToolbar();
         hasUnsavedChanges = false;
-        state = loadState();
+        board = createDefaultBoard();
+        commitBoardToStorage();
         renderAll();
-        showToast("Cleared localStorage and reset board");
+        showToast("Board cleared");
       }
     );
   });
@@ -2572,6 +2560,14 @@
     }
   });
 
+  // Help modal events
+  helpBtn.addEventListener("click", openHelpModal);
+  helpModalCloseBtn.addEventListener("click", closeHelpModal);
+  helpModalDoneBtn.addEventListener("click", closeHelpModal);
+  helpModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === helpModalBackdrop) closeHelpModal();
+  });
+
   // Confirm modal events
   confirmModalCloseBtn.addEventListener("click", closeConfirmModal);
   confirmCancelBtn.addEventListener("click", closeConfirmModal);
@@ -2592,7 +2588,7 @@
       const nextType = btn.dataset.connType;
       if (!conn || !VALID_CONN_TYPES.has(nextType)) return;
       conn.type = nextType;
-      saveState();
+      saveBoard();
 
       const fromEl = canvasSurface.querySelector(`.tile[data-tile-id="${conn.fromTileId}"]`);
       const toEl = canvasSurface.querySelector(`.tile[data-tile-id="${conn.toTileId}"]`);
@@ -2616,7 +2612,7 @@
     if (!conn) return;
     [conn.fromTileId, conn.toTileId] = [conn.toTileId, conn.fromTileId];
     [conn.fromSide, conn.toSide] = [conn.toSide, conn.fromSide];
-    saveState();
+    saveBoard();
     renderConnections();
   });
 
@@ -2646,9 +2642,9 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      if (state.autoSave) {
+      if (settings.autoSave) {
         showToast("Auto-save is active — changes are already saved");
-      } else if (commitStateToStorage()) {
+      } else if (commitBoardToStorage()) {
         showToast("Saved board to localStorage");
       }
       return;
@@ -2659,12 +2655,13 @@
       if (selectedConnId !== null) closeConnToolbar();
       if (!tileModalBackdrop.hidden) closeTileModal();
       if (!confirmModalBackdrop.hidden) closeConfirmModal();
+      if (!helpModalBackdrop.hidden) closeHelpModal();
       return;
     }
 
     const activeTag = document.activeElement?.tagName;
     const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable;
-    if (isTyping || !tileModalBackdrop.hidden || !confirmModalBackdrop.hidden) return;
+    if (isTyping || !tileModalBackdrop.hidden || !confirmModalBackdrop.hidden || !helpModalBackdrop.hidden) return;
 
     if ((e.key === "Delete" || e.key === "Backspace") && selectedConnId !== null) {
       e.preventDefault();
@@ -2682,7 +2679,7 @@
   });
 
   window.addEventListener("beforeunload", (e) => {
-    if (!state.autoSave && hasUnsavedChanges) {
+    if (!settings.autoSave && hasUnsavedChanges) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -2692,4 +2689,12 @@
 
   // Initial Render
   renderAll();
+
+  // First-time visitors get the intro dialog automatically.
+  // saveSettings() writes SETTINGS_KEY immediately, so the dialog only ever
+  // shows once per browser profile.
+  if (isFirstVisit) {
+    saveSettings();
+    openHelpModal();
+  }
 })();

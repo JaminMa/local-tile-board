@@ -1,10 +1,10 @@
 # local-tile-board
 
-A zero-build, dark-themed free-form tile board designed to run directly on **GitHub Pages** and keep all of your notes locally in browser `localStorage`.
+A zero-build, dark-themed free-form tile board designed to run directly on **GitHub Pages** and keep all of your data locally in browser `localStorage`.
 
 ## Local Persistence
 
-This app is **local-first**—there is no backend, database, or login required. Everything (tabs, tile titles, bodies, colors, coordinates, custom sizes, connections, snap-to-grid, and auto-save preference) is stored directly in your browser's `localStorage` and can be exported or imported anytime as a local `.json` backup. You can also toggle **Auto-Save** off in the toolbar and save manually with **Save** (`Ctrl/Cmd + S`).
+This app is **local-first**—there is no backend, database, or login required. Everything is stored directly in your browser's `localStorage` and can be exported or imported anytime as a local `.json` backup. You can also toggle **Auto-Save** off in the toolbar and save manually with **Save** (`Ctrl/Cmd + S`).
 
 > [!WARNING]
 > **Your board can be lost if Chrome is configured to clear site data on exit.** If Chrome's *"Delete data sites have saved to your device when you close all windows"* option is enabled, everything stored in `localStorage` — including all of your tabs and tiles — is permanently deleted when you close your browser. To avoid data loss, do one of the following:
@@ -26,7 +26,8 @@ This app is **local-first**—there is no backend, database, or login required. 
 - **Tile Connections**: Hover any tile to reveal edge connection dots (`top`, `right`, `bottom`, `left`), then drag a line to another tile. Click any connection line to switch between **Solid Arrow**, **Solid Line**, **Dotted Arrow**, and **Dotted Line**, flip arrow direction, or remove it.
 - **Category Tabs**: Create, switch, rename (double-click or pencil icon), and delete tabs to organize boards by category.
 - **Export PNG & JSON Backup**: Export the active tab as a trimmed, transparent-background `.png` image (cropped tightly around tiles and curves), or export/import full board backups as `.json`.
-- **Auto-Save Toggle, Manual Save & Discard**: Auto-save is on by default and persists in `localStorage`. Toggle **Auto-Save** off to edit freely, commit changes manually with **Save** (`Ctrl/Cmd + S`) or **Discard** unsaved changes back to the last saved state, or use **Reset** to clear `localStorage` back to the starter board.
+- **Auto-Save Toggle, Manual Save & Discard**: Auto-save is on by default and persists in `localStorage`. Toggle **Auto-Save** off to edit freely, commit changes manually with **Save** (`Ctrl/Cmd + S`) or **Discard** unsaved changes back to the last saved state, or use **Clear** to wipe the board and start with an empty canvas (your Auto-Save and Snap Grid settings are kept).
+- **Built-in Help**: First-time visitors automatically see the intro dialog; afterwards, click the **?** button in the toolbar for a quick guide to what the app is and how to use it.
 
 ## Keyboard Shortcuts
 

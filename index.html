@@ -115,13 +115,25 @@
         <input type="file" id="importFileInput" accept="application/json,.json" hidden />
 
         <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button"
-          title="Clear localStorage data and reset board">
+          title="Clear the board (removes all tabs, tiles, and connections)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="1 4 1 10 7 10"></polyline>
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
           </svg>
-          <span class="hide-sm">Reset</span>
+          <span class="hide-sm">Clear</span>
+        </button>
+
+        <button class="btn btn-ghost btn-help" id="helpBtn" type="button" title="What is this app? How do I use it?"
+          aria-label="Help: about this app and how to use it">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
         </button>
 
         <button class="btn btn-primary" id="newTileBtn" type="button" title="Add new tile (N)">
@@ -242,6 +254,66 @@
           <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
           <button type="button" class="btn btn-danger" id="confirmAcceptBtn">Delete</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / About Modal -->
+  <div class="modal-backdrop" id="helpModalBackdrop" hidden>
+    <div class="modal modal-help" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-header">
+        <h2 id="helpModalTitle">About Local Tile Board</h2>
+        <button class="btn-icon" id="helpModalCloseBtn" type="button" aria-label="Close help dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body help-body">
+        <p class="help-intro">
+          <strong>Local Tile Board</strong> is a free-form canvas for jotting down notes, ideas, and
+          checklists as draggable tiles — you can even use it to create simple architectural diagrams
+          by connecting tiles with lines and/or arrows. Everything is stored locally in your browser
+          (<code>localStorage</code>) — there is no account, server, or sync. Use
+          <strong>Export JSON</strong> regularly if you want a backup.
+        </p>
+
+        <h3 class="help-section-title">Getting started</h3>
+        <ul class="help-list">
+          <li><strong>Add tiles</strong> with the <strong>New Tile</strong> button, or double-click anywhere on the canvas.</li>
+          <li><strong>Drag tiles</strong> anywhere; drag the bottom-right corner handle to resize (double-click it to auto-fit).</li>
+          <li><strong>Double-click a tile</strong> to edit its title, body, and color.</li>
+          <li><strong>Bodies support Markdown</strong>: bold, italic, code, lists, headings, links, and interactive checklists (<code>- [ ] item</code>).</li>
+          <li><strong>Color dot</strong> in a tile header changes its color for quick visual grouping.</li>
+        </ul>
+
+        <h3 class="help-section-title">Connecting tiles</h3>
+        <ul class="help-list">
+          <li>Hover a tile to reveal <strong>edge dots</strong>, then drag from a dot to another tile to connect them.</li>
+          <li><strong>Click a connection line</strong> to change its style (solid/dotted, arrow/line), flip its direction, or delete it.</li>
+          <li>Turn on <strong>Snap Grid</strong> (<code>G</code>) to align tiles neatly to a grid system.</li>
+        </ul>
+
+        <h3 class="help-section-title">Organizing &amp; saving</h3>
+        <ul class="help-list">
+          <li>Use <strong>tabs</strong> to split your board into categories; double-click a tab to rename it.</li>
+          <li><strong>Auto-Save</strong> is on by default. Turn it off to save manually with <strong>Save</strong> (<code>Ctrl/Cmd + S</code>).</li>
+          <li><strong>Export PNG</strong> captures the current tab as an image; <strong>Export/Import JSON</strong> backs up or restores the whole board.</li>
+          <li><strong>Clear</strong> wipes the board and starts you with an empty canvas.</li>
+        </ul>
+
+        <h3 class="help-section-title">Keyboard shortcuts</h3>
+        <ul class="help-list help-shortcuts">
+          <li><code>N</code> — New tile</li>
+          <li><code>G</code> — Toggle snap-to-grid</li>
+          <li><code>Ctrl/Cmd + S</code> — Save (when Auto-Save is off)</li>
+          <li><code>Esc</code> — Close dialogs and popovers</li>
+        </ul>
+      </div>
+      <div class="modal-footer help-footer">
+        <button type="button" class="btn btn-primary" id="helpModalDoneBtn">Got it</button>
       </div>
     </div>
   </div>
