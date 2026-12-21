@@ -7,12 +7,13 @@ A zero-build, dark-themed free-form tile board designed to run directly on **Git
 This app is **local-first**—there is no backend, database, or login required. Everything is stored directly in your browser's `localStorage` and can be exported or imported anytime as a local `.json` backup. You can also toggle **Auto-Save** off in the toolbar and save manually with **Save** (`Ctrl/Cmd + S`).
 
 > [!WARNING]
-> **Your board can be lost if Chrome is configured to clear site data on exit.** If Chrome's *"Delete data sites have saved to your device when you close all windows"* option is enabled, everything stored in `localStorage` — including all of your tabs and tiles — is permanently deleted when you close your browser. To avoid data loss, do one of the following:
+> **Your board can be lost if your browser clears site data on exit or is used in Private/Incognito mode.** `localStorage` is tied to the specific browser and device you use—if you switch browsers, use Private Browsing, or enable "clear site data on close," all of your tabs and tiles will be deleted when you close the browser. To avoid data loss:
 >
-> - Go to **Settings → Site settings → On-device site data** (`chrome://settings/content/siteData`) and select **"Allow sites to save data on your device"**, **or**
-> - Add your GitHub Pages URL to the **Allowed to save data** exception list on the same `chrome://settings/content/siteData` page.
+> - **Chrome / Edge:** Ensure your site isn't cleared on exit under **Settings → Privacy and security → Site settings → On-device site data** (or `chrome://settings/content/siteData` / `edge://settings/content/siteData`), and add your GitHub Pages URL to the allowed list if needed.
+> - **Firefox:** In **Settings → Privacy & Security → Cookies and Site Data**, either leave *"Delete cookies and site data when Firefox is closed"* unchecked or click **Manage Exceptions…** to allow your GitHub Pages URL.
+> - **Safari:** Avoid Private Browsing windows for persistent boards. Note that Safari may clear script-writable storage after 7 days of no interaction with a site if you don't visit it regularly.
 >
-> As a safety net regardless of these settings, use **Export JSON** regularly to keep a local `.json` backup you can re-import at any time.
+> As a safety net regardless of your browser settings, use **Export JSON** regularly to keep a local `.json` backup you can re-import at any time.
 
 ## Features
 

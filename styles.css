@@ -1147,6 +1147,17 @@ textarea {
   line-height: 1.55;
 }
 
+.help-warning {
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fde68a;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .help-intro code,
 .help-list code,
 .help-shortcuts code {
