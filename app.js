@@ -5,8 +5,10 @@
   // stored value's `version` field instead.
   const STORAGE_KEY = "local_tile_board_data";
   const SETTINGS_KEY = "local_tile_board_settings";
+  const DRAFTS_KEY = "local_tile_board_drafts";
   const BOARD_VERSION = 1;
   const SETTINGS_VERSION = 1;
+  const DRAFTS_VERSION = 1;
   const GRID_SIZE = 24;
   const MIN_TILE_WIDTH = 200;
   const MIN_TILE_HEIGHT = 92;
@@ -116,6 +118,8 @@
   const tileModalTitle = document.getElementById("tileModalTitle");
   const tileModalCloseBtn = document.getElementById("tileModalCloseBtn");
   const tileModalCancelBtn = document.getElementById("tileModalCancelBtn");
+  const tileModalSubmitBtn = document.getElementById("tileModalSubmitBtn");
+  const modalDraftMeta = document.getElementById("modalDraftMeta");
   const tileForm = document.getElementById("tileForm");
   const tileTitleInput = document.getElementById("tileTitleInput");
   const tileBodyInput = document.getElementById("tileBodyInput");
@@ -159,6 +163,7 @@
 
   const settings = loadSettings();
   let board = loadBoard();
+  let tileDrafts = loadDrafts();
   let editingTileId = null;
   let pendingCoords = null;
   let modalSelectedColor = "slate";
@@ -285,6 +290,146 @@
       );
     } catch (err) {
       console.error("Failed to save settings:", err);
+    }
+  }
+
+  function loadDrafts() {
+    try {
+      const saved = localStorage.getItem(DRAFTS_KEY);
+      if (!saved) return {};
+      const parsed = JSON.parse(saved);
+      const rawDrafts = parsed && typeof parsed.drafts === "object" ? parsed.drafts : {};
+      const clean = {};
+      Object.entries(rawDrafts).forEach(([tileId, draft]) => {
+        if (!draft || typeof draft !== "object") return;
+        clean[tileId] = {
+          title: typeof draft.title === "string" ? draft.title : "",
+          body: typeof draft.body === "string" ? draft.body : "",
+          color: VALID_COLOR_IDS.has(draft.color) ? draft.color : "slate",
+          resetAutoSize: Boolean(draft.resetAutoSize),
+          updatedAt: typeof draft.updatedAt === "number" ? draft.updatedAt : Date.now()
+        };
+      });
+      return clean;
+    } catch (err) {
+      console.error("Failed to load drafts:", err);
+      return {};
+    }
+  }
+
+  function saveDrafts() {
+    try {
+      if (Object.keys(tileDrafts).length === 0) {
+        localStorage.removeItem(DRAFTS_KEY);
+        return;
+      }
+      localStorage.setItem(
+        DRAFTS_KEY,
+        JSON.stringify({
+          version: DRAFTS_VERSION,
+          drafts: tileDrafts
+        })
+      );
+    } catch (err) {
+      console.error("Failed to save drafts:", err);
+    }
+  }
+
+  function findTileById(tileId) {
+    if (!tileId) return null;
+    for (const tab of board.tabs) {
+      const tile = tab.tiles.find((t) => t.id === tileId);
+      if (tile) return tile;
+    }
+    return null;
+  }
+
+  function isDraftDirty(tile, draft) {
+    if (!tile || !draft) return false;
+    const hasCustomSize = tile.width !== null || tile.height !== null;
+    return (
+      draft.title !== tile.title ||
+      draft.body !== (tile.body || "") ||
+      draft.color !== (tile.color || "slate") ||
+      (Boolean(draft.resetAutoSize) && hasCustomSize)
+    );
+  }
+
+  function getDraftForTile(tile) {
+    if (!tile) return null;
+    const draft = tileDrafts[tile.id];
+    if (!draft) return null;
+    if (!isDraftDirty(tile, draft)) {
+      delete tileDrafts[tile.id];
+      saveDrafts();
+      return null;
+    }
+    return draft;
+  }
+
+  function updateTileDraftBadge(tileId) {
+    const tileEl = canvasSurface.querySelector(`.tile[data-tile-id="${tileId}"]`);
+    if (!tileEl) return;
+    const header = tileEl.querySelector(".tile-header");
+    if (!header) return;
+    const existingBadge = header.querySelector(".tile-draft-badge");
+    const tile = findTileById(tileId);
+    const hasDraft = Boolean(tile && getDraftForTile(tile));
+
+    if (hasDraft && !existingBadge) {
+      const badge = document.createElement("span");
+      badge.className = "tile-draft-badge";
+      badge.textContent = "Draft";
+      badge.title = "Uncommitted changes saved — open to resume editing";
+      header.insertBefore(badge, header.querySelector(".tile-actions"));
+    } else if (!hasDraft && existingBadge) {
+      existingBadge.remove();
+    }
+  }
+
+  function syncTileDraft() {
+    if (!editingTileId) return;
+    const tile = findTileById(editingTileId);
+    if (!tile) return;
+
+    const draft = {
+      title: tileTitleInput.value,
+      body: tileBodyInput.value,
+      color: modalSelectedColor,
+      resetAutoSize: Boolean(modalResetAutoSize),
+      updatedAt: Date.now()
+    };
+
+    const dirty = isDraftDirty(tile, draft);
+
+    if (dirty) {
+      tileDrafts[editingTileId] = draft;
+      saveDrafts();
+      modalDraftMeta.textContent = "Unsaved changes";
+      modalDraftMeta.hidden = false;
+    } else if (tileDrafts[editingTileId]) {
+      delete tileDrafts[editingTileId];
+      saveDrafts();
+      modalDraftMeta.hidden = true;
+    } else {
+      modalDraftMeta.hidden = true;
+    }
+    updateTileDraftBadge(editingTileId);
+  }
+
+  function clearTileDraft(tileId) {
+    if (!tileId || !tileDrafts[tileId]) return;
+    delete tileDrafts[tileId];
+    saveDrafts();
+    updateTileDraftBadge(tileId);
+  }
+
+  function clearAllDrafts() {
+    tileDrafts = {};
+    try {
+      localStorage.removeItem(DRAFTS_KEY);
+    } catch (err) {
+      console.error("Failed to clear drafts:", err);
     }
   }
 
@@ -831,6 +976,14 @@
     titleEl.className = "tile-title";
     titleEl.textContent = tile.title;
     header.appendChild(titleEl);
+
+    if (getDraftForTile(tile)) {
+      const draftBadge = document.createElement("span");
+      draftBadge.className = "tile-draft-badge";
+      draftBadge.textContent = "Draft";
+      draftBadge.title = "Uncommitted changes saved — open to resume editing";
+      header.appendChild(draftBadge);
+    }
 
     const actions = document.createElement("div");
     actions.className = "tile-actions";
@@ -1535,9 +1688,13 @@
     modalResetAutoSize = false;
 
     tileModalTitle.textContent = "New Tile";
+    tileModalCancelBtn.textContent = "Cancel";
+    tileModalSubmitBtn.textContent = "Create";
+    tileModalSubmitBtn.disabled = false;
     tileTitleInput.value = "";
     tileBodyInput.value = "";
     modalSizeRow.hidden = true;
+    modalDraftMeta.hidden = true;
     renderModalColorPicker();
 
     tileModalBackdrop.hidden = false;
@@ -1551,17 +1708,34 @@
 
     editingTileId = tile.id;
     pendingCoords = null;
-    modalSelectedColor = tile.color || "slate";
-    modalResetAutoSize = false;
+    const draft = getDraftForTile(tile);
+    const hasCustomSize = tile.width !== null || tile.height !== null;
+    modalSelectedColor = draft ? draft.color : tile.color || "slate";
+    modalResetAutoSize = Boolean(draft && draft.resetAutoSize && hasCustomSize);
 
     tileModalTitle.textContent = "Edit Tile";
-    tileTitleInput.value = tile.title;
-    tileBodyInput.value = tile.body || "";
+    tileModalCancelBtn.textContent = "Discard Changes";
+    tileModalSubmitBtn.textContent = "Save Changes";
+    tileModalSubmitBtn.disabled = false;
+    tileTitleInput.value = draft ? draft.title : tile.title;
+    tileBodyInput.value = draft ? draft.body : tile.body || "";
 
-    if (tile.width !== null || tile.height !== null) {
+    if (draft) {
+      modalDraftMeta.textContent = "Unsaved changes";
+      modalDraftMeta.hidden = false;
+    } else {
+      modalDraftMeta.hidden = true;
+    }
+
+    if (hasCustomSize) {
       modalSizeRow.hidden = false;
-      modalSizeMeta.textContent = `Custom size: ${Math.round(tile.width || 0)} × ${Math.round(tile.height || 0)} px`;
-      resetAutoSizeBtn.disabled = false;
+      if (modalResetAutoSize) {
+        modalSizeMeta.textContent = "Will auto-fit on save";
+        resetAutoSizeBtn.disabled = true;
+      } else {
+        modalSizeMeta.textContent = `Custom size: ${Math.round(tile.width || 0)} × ${Math.round(tile.height || 0)} px`;
+        resetAutoSizeBtn.disabled = false;
+      }
       resetAutoSizeBtn.textContent = "Reset to Auto-fit";
     } else {
       modalSizeRow.hidden = true;
@@ -1575,10 +1749,17 @@
     });
   }
 
-  function closeTileModal() {
+  function closeTileModal({ notifyDraft = false } = {}) {
+    if (notifyDraft && editingTileId) {
+      syncTileDraft();
+      if (tileDrafts[editingTileId]) {
+        showToast("Draft saved — reopen tile to continue");
+      }
+    }
     tileModalBackdrop.hidden = true;
     editingTileId = null;
     pendingCoords = null;
+    modalDraftMeta.hidden = true;
   }
 
   function renderModalColorPicker() {
@@ -1595,6 +1776,7 @@
       btn.addEventListener("click", () => {
         modalSelectedColor = c.id;
         renderModalColorPicker();
+        syncTileDraft();
       });
       modalColorPicker.appendChild(btn);
     });
@@ -1636,7 +1818,16 @@
 
     if (editingTileId) {
       const tile = tab.tiles.find((t) => t.id === editingTileId);
-      if (tile) {
+      const hasRealChanges = Boolean(
+        tile &&
+          isDraftDirty(tile, {
+            title,
+            body,
+            color: modalSelectedColor,
+            resetAutoSize: Boolean(modalResetAutoSize)
+          })
+      );
+      if (tile && hasRealChanges) {
         tile.title = title;
         tile.body = body;
         tile.color = modalSelectedColor;
@@ -1645,6 +1836,11 @@
           tile.width = null;
           tile.height = null;
         }
+      }
+      clearTileDraft(editingTileId);
+      if (!hasRealChanges) {
+        closeTileModal();
+        return;
       }
     } else {
       let spawn = pendingCoords;
@@ -1707,6 +1903,11 @@
     if (index === -1) return;
 
     const [removed] = tab.tiles.splice(index, 1);
+    const removedDraft = tileDrafts[tileId] || null;
+    if (removedDraft) {
+      delete tileDrafts[tileId];
+      saveDrafts();
+    }
     const removedConns = Array.isArray(tab.connections)
       ? tab.connections.filter((c) => c.fromTileId === tileId || c.toTileId === tileId)
       : [];
@@ -1726,6 +1927,10 @@
           board.tabs.push(tab);
         }
         tab.tiles.splice(Math.min(index, tab.tiles.length), 0, removed);
+        if (removedDraft) {
+          tileDrafts[tileId] = removedDraft;
+          saveDrafts();
+        }
         if (removedConns.length > 0) {
           if (!Array.isArray(tab.connections)) tab.connections = [];
           removedConns.forEach((c) => {
@@ -2381,6 +2586,7 @@
           `Replace your current workspace with ${normalized.tabs.length} ${normalized.tabs.length === 1 ? "tab" : "tabs"} and ${tileTotal} ${tileTotal === 1 ? "tile" : "tiles"}?`,
           "Import",
           () => {
+            clearAllDrafts();
             board = normalized;
             saveBoard();
             renderAll();
@@ -2506,6 +2712,7 @@
         } catch (err) {
           console.error("Failed to clear localStorage:", err);
         }
+        clearAllDrafts();
         closeColorPopover();
         closeConnToolbar();
         hasUnsavedChanges = false;
@@ -2528,16 +2735,28 @@
 
   // Tile modal events
   tileForm.addEventListener("submit", handleTileFormSubmit);
-  tileModalCloseBtn.addEventListener("click", closeTileModal);
-  tileModalCancelBtn.addEventListener("click", closeTileModal);
+  tileTitleInput.addEventListener("input", syncTileDraft);
+  tileBodyInput.addEventListener("input", syncTileDraft);
+  tileModalCloseBtn.addEventListener("click", () => closeTileModal({ notifyDraft: true }));
+  tileModalCancelBtn.addEventListener("click", () => {
+    if (editingTileId) {
+      const hadDraft = Boolean(tileDrafts[editingTileId]);
+      clearTileDraft(editingTileId);
+      closeTileModal();
+      if (hadDraft) showToast("Draft discarded");
+    } else {
+      closeTileModal();
+    }
+  });
   tileModalBackdrop.addEventListener("click", (e) => {
-    if (e.target === tileModalBackdrop) closeTileModal();
+    if (e.target === tileModalBackdrop) closeTileModal({ notifyDraft: true });
   });
 
   resetAutoSizeBtn.addEventListener("click", () => {
     modalResetAutoSize = true;
     modalSizeMeta.textContent = "Will auto-fit on save";
     resetAutoSizeBtn.disabled = true;
+    syncTileDraft();
   });
 
   insertCheckboxBtn.addEventListener("click", () => {
@@ -2545,12 +2764,15 @@
       tileBodyInput.selectionStart > 0 &&
       tileBodyInput.value[tileBodyInput.selectionStart - 1] !== "\n";
     insertAroundSelection(tileBodyInput, `${needsNewline ? "\n" : ""}- [ ] `, "", "Checklist item");
+    syncTileDraft();
   });
   insertBoldBtn.addEventListener("click", () => {
     insertAroundSelection(tileBodyInput, "**", "**", "bold text");
+    syncTileDraft();
   });
   insertCodeBtn.addEventListener("click", () => {
     insertAroundSelection(tileBodyInput, "`", "`", "code");
+    syncTileDraft();
   });
 
   tileBodyInput.addEventListener("keydown", (e) => {
@@ -2653,7 +2875,7 @@
     if (e.key === "Escape") {
       if (!colorPopover.hidden) closeColorPopover();
       if (selectedConnId !== null) closeConnToolbar();
-      if (!tileModalBackdrop.hidden) closeTileModal();
+      if (!tileModalBackdrop.hidden) closeTileModal({ notifyDraft: true });
       if (!confirmModalBackdrop.hidden) closeConfirmModal();
       if (!helpModalBackdrop.hidden) closeHelpModal();
       return;

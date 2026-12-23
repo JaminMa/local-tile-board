@@ -319,8 +319,13 @@ textarea {
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
 }
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn-ghost {
@@ -649,6 +654,22 @@ textarea {
   color: var(--text-primary);
   word-break: break-word;
   flex: 1;
+}
+
+.tile-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  margin-top: 1px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
 }
 
 .tile-actions {
@@ -1127,6 +1148,17 @@ textarea {
 .size-meta-text {
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+.modal-draft-status {
+  margin-right: auto;
+  font-size: 11.5px;
+  color: rgba(253, 230, 138, 0.78);
+  white-space: nowrap;
+}
+
+.modal-draft-status[hidden] {
+  display: none;
 }
 
 /* Help / About Modal */
