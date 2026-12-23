@@ -91,7 +91,13 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   // ==================== DOM REFERENCES ====================
+  const tabsBarWrap = document.getElementById("tabsBarWrap");
   const tabsBar = document.getElementById("tabsBar");
+  const tabsScrollLeftBtn = document.getElementById("tabsScrollLeftBtn");
+  const tabsScrollRightBtn = document.getElementById("tabsScrollRightBtn");
+  const tabsMenuWrap = document.getElementById("tabsMenuWrap");
+  const tabsMenuBtn = document.getElementById("tabsMenuBtn");
+  const tabsMenuPopover = document.getElementById("tabsMenuPopover");
   const addTabBtn = document.getElementById("addTabBtn");
   const autoSaveToggleBtn = document.getElementById("autoSaveToggleBtn");
   const manualSaveBtn = document.getElementById("manualSaveBtn");
@@ -798,7 +804,97 @@
   }
 
   // ==================== RENDERING: TABS ====================
+  function updateTabsOverflow() {
+    const maxScroll = Math.max(0, tabsBar.scrollWidth - tabsBar.clientWidth);
+    const isOverflowing = maxScroll > 1;
+    const atStart = tabsBar.scrollLeft <= 1;
+    const atEnd = tabsBar.scrollLeft >= maxScroll - 1;
+
+    tabsScrollLeftBtn.hidden = !isOverflowing;
+    tabsScrollRightBtn.hidden = !isOverflowing;
+    tabsMenuWrap.hidden = !isOverflowing;
+
+    tabsScrollLeftBtn.disabled = atStart;
+    tabsScrollRightBtn.disabled = atEnd;
+
+    tabsBarWrap.classList.toggle("has-overflow-left", isOverflowing && !atStart);
+    tabsBarWrap.classList.toggle("has-overflow-right", isOverflowing && !atEnd);
+
+    if (!isOverflowing && !tabsMenuPopover.hidden) {
+      closeTabsMenu();
+    }
+  }
+
+  function scrollTabIntoView(tabId, { behavior = "auto" } = {}) {
+    if (!tabId) return;
+    const escapedId =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(tabId)
+        : tabId.replace(/"/g, '\\"');
+    const targetEl = tabsBar.querySelector(`.tab-item[data-tab-id="${escapedId}"]`);
+    if (!targetEl) return;
+
+    const barRect = tabsBar.getBoundingClientRect();
+    const tabRect = targetEl.getBoundingClientRect();
+    const margin = 12;
+
+    if (tabRect.left < barRect.left + margin) {
+      tabsBar.scrollBy({ left: tabRect.left - barRect.left - margin, behavior });
+    } else if (tabRect.right > barRect.right - margin) {
+      tabsBar.scrollBy({ left: tabRect.right - barRect.right + margin, behavior });
+    }
+    updateTabsOverflow();
+  }
+
+  function renderTabsMenu() {
+    tabsMenuPopover.innerHTML = "";
+    board.tabs.forEach((tab) => {
+      const isActive = tab.id === board.activeTabId;
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = `tabs-menu-item${isActive ? " active" : ""}`;
+      item.setAttribute("role", "menuitem");
+      if (isActive) item.setAttribute("aria-current", "true");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "tabs-menu-item-name";
+      nameSpan.textContent = tab.name;
+      item.appendChild(nameSpan);
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "tabs-menu-item-count";
+      countSpan.textContent = String(tab.tiles.length);
+      item.appendChild(countSpan);
+
+      item.addEventListener("click", () => {
+        closeTabsMenu();
+        if (board.activeTabId !== tab.id) {
+          board.activeTabId = tab.id;
+          closeColorPopover();
+          closeConnToolbar();
+          saveBoard();
+          renderAll();
+        }
+        requestAnimationFrame(() => scrollTabIntoView(tab.id, { behavior: "smooth" }));
+      });
+
+      tabsMenuPopover.appendChild(item);
+    });
+  }
+
+  function openTabsMenu() {
+    renderTabsMenu();
+    tabsMenuPopover.hidden = false;
+    tabsMenuBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeTabsMenu() {
+    tabsMenuPopover.hidden = true;
+    tabsMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
   function renderTabs() {
+    const prevScrollLeft = tabsBar.scrollLeft;
     tabsBar.innerHTML = "";
 
     board.tabs.forEach((tab) => {
@@ -848,6 +944,7 @@
         tabEl.appendChild(input);
         tabsBar.appendChild(tabEl);
         requestAnimationFrame(() => {
+          scrollTabIntoView(tab.id, { behavior: "auto" });
           input.focus();
           input.select();
         });
@@ -857,7 +954,10 @@
       const labelSpan = document.createElement("span");
       labelSpan.className = "tab-label";
       labelSpan.textContent = tab.name;
-      labelSpan.title = `${tab.name} (double-click to rename)`;
+      labelSpan.title =
+        board.tabs.length > 1
+          ? `${tab.name} (double-click to rename, drag to reorder)`
+          : `${tab.name} (double-click to rename)`;
       tabEl.appendChild(labelSpan);
 
       const countSpan = document.createElement("span");
@@ -905,6 +1005,7 @@
           saveBoard();
           renderAll();
         }
+        requestAnimationFrame(() => scrollTabIntoView(tab.id, { behavior: "smooth" }));
       });
 
       tabEl.addEventListener("dblclick", (e) => {
@@ -913,7 +1014,118 @@
         renderTabs();
       });
 
+      if (board.tabs.length > 1) {
+        attachTabReorderBehavior(tabEl, tab);
+      }
+
       tabsBar.appendChild(tabEl);
+    });
+
+    tabsBar.scrollLeft = prevScrollLeft;
+    if (!tabsMenuPopover.hidden) renderTabsMenu();
+    updateTabsOverflow();
+  }
+
+  function attachTabReorderBehavior(tabEl, tab) {
+    tabEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest(".tab-action-btn")) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const sourceIndex = board.tabs.findIndex((t) => t.id === tab.id);
+      if (sourceIndex === -1) return;
+
+      let hasDragged = false;
+      let dropIndex = null;
+
+      const clearIndicators = () => {
+        tabsBar.querySelectorAll(".tab-item.drop-before, .tab-item.drop-after").forEach((el) => {
+          el.classList.remove("drop-before", "drop-after");
+        });
+      };
+
+      const onPointerMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+
+        if (!hasDragged) {
+          if (Math.hypot(dx, dy) < 5) return;
+          hasDragged = true;
+          tabEl.classList.add("dragging");
+          tabsBar.classList.add("is-reordering-tabs");
+          window.getSelection()?.removeAllRanges();
+        }
+
+        // Gently auto-scroll tabs bar when dragging near overflowing edges
+        const barRect = tabsBar.getBoundingClientRect();
+        const edgeThreshold = 24;
+        if (moveEvent.clientX < barRect.left + edgeThreshold) {
+          tabsBar.scrollLeft -= 8;
+        } else if (moveEvent.clientX > barRect.right - edgeThreshold) {
+          tabsBar.scrollLeft += 8;
+        }
+
+        const items = Array.from(tabsBar.querySelectorAll(".tab-item"));
+        let insertBeforeIdx = items.length;
+        for (let i = 0; i < items.length; i++) {
+          const rect = items[i].getBoundingClientRect();
+          if (moveEvent.clientX < rect.left + rect.width / 2) {
+            insertBeforeIdx = i;
+            break;
+          }
+        }
+
+        clearIndicators();
+        dropIndex = insertBeforeIdx;
+
+        if (dropIndex !== sourceIndex && dropIndex !== sourceIndex + 1) {
+          if (dropIndex < items.length) {
+            items[dropIndex].classList.add("drop-before");
+          } else if (items.length > 0) {
+            items[items.length - 1].classList.add("drop-after");
+          }
+        }
+      };
+
+      const onPointerUp = (upEvent) => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+
+        if (!hasDragged) return;
+
+        tabEl.classList.remove("dragging");
+        tabsBar.classList.remove("is-reordering-tabs");
+        clearIndicators();
+
+        // Suppress the trailing click fired right after dragging
+        const suppressClick = (clickEvent) => {
+          clickEvent.stopPropagation();
+          clickEvent.preventDefault();
+        };
+        tabEl.addEventListener("click", suppressClick, { capture: true, once: true });
+        setTimeout(() => {
+          tabEl.removeEventListener("click", suppressClick, { capture: true });
+        }, 0);
+
+        if (
+          upEvent.type === "pointerup" &&
+          dropIndex !== null &&
+          dropIndex !== sourceIndex &&
+          dropIndex !== sourceIndex + 1
+        ) {
+          const [moved] = board.tabs.splice(sourceIndex, 1);
+          const adjustedIndex = dropIndex > sourceIndex ? dropIndex - 1 : dropIndex;
+          board.tabs.splice(adjustedIndex, 0, moved);
+          saveBoard();
+          renderTabs();
+        }
+      };
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
     });
   }
 
@@ -2039,6 +2251,7 @@
           board.activeTabId = removed.id;
           saveBoard();
           renderAll();
+          requestAnimationFrame(() => scrollTabIntoView(removed.id, { behavior: "smooth" }));
         }
       });
     };
@@ -2645,6 +2858,44 @@
 
   // ==================== EVENT WIRING ====================
   addTabBtn.addEventListener("click", handleAddTab);
+
+  tabsScrollLeftBtn.addEventListener("click", () => {
+    const step = Math.max(160, Math.round(tabsBar.clientWidth * 0.6));
+    tabsBar.scrollBy({ left: -step, behavior: "smooth" });
+  });
+
+  tabsScrollRightBtn.addEventListener("click", () => {
+    const step = Math.max(160, Math.round(tabsBar.clientWidth * 0.6));
+    tabsBar.scrollBy({ left: step, behavior: "smooth" });
+  });
+
+  tabsBar.addEventListener("scroll", updateTabsOverflow, { passive: true });
+
+  tabsBar.addEventListener(
+    "wheel",
+    (e) => {
+      if (tabsBar.scrollWidth <= tabsBar.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+        e.preventDefault();
+        tabsBar.scrollBy({ left: e.deltaY, behavior: "auto" });
+      }
+    },
+    { passive: false }
+  );
+
+  tabsMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (tabsMenuPopover.hidden) {
+      openTabsMenu();
+    } else {
+      closeTabsMenu();
+    }
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(updateTabsOverflow).observe(tabsBar);
+  }
+
   newTileBtn.addEventListener("click", () => openCreateTileModal(null));
 
   autoSaveToggleBtn.addEventListener("click", () => {
@@ -2846,10 +3097,13 @@
     if (!connToolbar.hidden) closeConnToolbar();
   });
 
-  // Close color popover / connection toolbar when clicking outside
+  // Close color popover / connection toolbar / tabs menu when clicking outside
   document.addEventListener("pointerdown", (e) => {
     if (!colorPopover.hidden && !colorPopover.contains(e.target) && !e.target.closest(".tile-btn")) {
       closeColorPopover();
+    }
+    if (!tabsMenuPopover.hidden && !tabsMenuWrap.contains(e.target)) {
+      closeTabsMenu();
     }
     if (
       selectedConnId !== null &&
@@ -2873,6 +3127,7 @@
     }
 
     if (e.key === "Escape") {
+      if (!tabsMenuPopover.hidden) closeTabsMenu();
       if (!colorPopover.hidden) closeColorPopover();
       if (selectedConnId !== null) closeConnToolbar();
       if (!tileModalBackdrop.hidden) closeTileModal({ notifyDraft: true });
@@ -2907,7 +3162,10 @@
     }
   });
 
-  window.addEventListener("resize", updateCanvasBounds);
+  window.addEventListener("resize", () => {
+    updateCanvasBounds();
+    updateTabsOverflow();
+  });
 
   // Initial Render
   renderAll();

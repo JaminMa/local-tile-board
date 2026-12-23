@@ -18,7 +18,7 @@
   <div class="app-shell">
     <!-- Top Header & Toolbar -->
     <header class="topbar">
-      <div class="topbar-left">
+      <div class="topbar-main">
         <div class="brand" title="Local Tile Board">
           <span class="brand-icon" aria-hidden="true">
             <img src="favicon.svg" alt="App Logo" width="18" height="18" />
@@ -26,7 +26,138 @@
           <span class="brand-name">Local Tile Board</span>
         </div>
 
-        <nav class="tabs-bar" id="tabsBar" aria-label="Canvas categories"></nav>
+        <div class="topbar-right">
+          <button class="btn btn-toggle" id="autoSaveToggleBtn" type="button" aria-pressed="true"
+            title="Toggle auto-save to localStorage" aria-label="Toggle auto-save">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span class="hide-xs">Auto-Save</span>
+          </button>
+
+          <button class="btn btn-save" id="manualSaveBtn" type="button" hidden
+            title="Save changes to localStorage (Ctrl+S)" aria-label="Save changes">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="hide-xs" id="manualSaveLabel">Saved</span>
+          </button>
+
+          <button class="btn btn-discard" id="discardChangesBtn" type="button" hidden
+            title="Discard unsaved changes and reload last saved state" aria-label="Discard changes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+            <span class="hide-xs">Discard</span>
+          </button>
+
+          <button class="btn btn-toggle" id="snapToggleBtn" type="button" aria-pressed="false"
+            title="Toggle snap-to-grid (G)" aria-label="Toggle snap-to-grid">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span class="hide-xs">Snap Grid</span>
+          </button>
+
+          <div class="toolbar-divider" aria-hidden="true"></div>
+
+          <button class="btn btn-ghost" id="exportPngBtn" type="button"
+            title="Export current tab as trimmed PNG (transparent background)" aria-label="Export PNG">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span class="hide-sm">Export PNG</span>
+          </button>
+
+          <button class="btn btn-ghost" id="exportBtn" type="button" title="Export all tabs and tiles as JSON"
+            aria-label="Export JSON">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="hide-sm">Export JSON</span>
+          </button>
+
+          <button class="btn btn-ghost" id="importBtn" type="button" title="Import board data from JSON"
+            aria-label="Import JSON">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="hide-sm">Import JSON</span>
+          </button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+          <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button"
+            title="Clear the board (removes all tabs, tiles, and connections)" aria-label="Clear board">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span class="hide-sm">Clear</span>
+          </button>
+
+          <button class="btn btn-ghost btn-help" id="helpBtn" type="button" title="What is this app? How do I use it?"
+            aria-label="Help: about this app and how to use it">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </button>
+
+          <button class="btn btn-primary" id="newTileBtn" type="button" title="Add new tile (N)" aria-label="New Tile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="hide-xxs">New Tile</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="tabs-row" id="tabsRow">
+        <button class="btn-tab-scroll" id="tabsScrollLeftBtn" type="button" title="Scroll boards left"
+          aria-label="Scroll boards left" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="tabs-bar-wrap" id="tabsBarWrap">
+          <nav class="tabs-bar" id="tabsBar" role="tablist" aria-label="Canvas categories"></nav>
+        </div>
+
+        <button class="btn-tab-scroll" id="tabsScrollRightBtn" type="button" title="Scroll boards right"
+          aria-label="Scroll boards right" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
 
         <button class="btn-icon-add-tab" id="addTabBtn" type="button" title="Add new tab" aria-label="Add new tab">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -35,115 +166,17 @@
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-      </div>
 
-      <div class="topbar-right">
-        <button class="btn btn-toggle" id="autoSaveToggleBtn" type="button" aria-pressed="true"
-          title="Toggle auto-save to localStorage">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
-          </svg>
-          <span>Auto-Save</span>
-        </button>
-
-        <button class="btn btn-save" id="manualSaveBtn" type="button" hidden
-          title="Save changes to localStorage (Ctrl+S)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span id="manualSaveLabel">Saved</span>
-        </button>
-
-        <button class="btn btn-discard" id="discardChangesBtn" type="button" hidden
-          title="Discard unsaved changes and reload last saved state">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-            <polyline points="3 3 3 8 8 8"></polyline>
-          </svg>
-          <span>Discard</span>
-        </button>
-
-        <button class="btn btn-toggle" id="snapToggleBtn" type="button" aria-pressed="false"
-          title="Toggle snap-to-grid (G)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-          </svg>
-          <span>Snap Grid</span>
-        </button>
-
-        <div class="toolbar-divider" aria-hidden="true"></div>
-
-        <button class="btn btn-ghost" id="exportPngBtn" type="button"
-          title="Export current tab as trimmed PNG (transparent background)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <circle cx="8.5" cy="8.5" r="1.5"></circle>
-            <polyline points="21 15 16 10 5 21"></polyline>
-          </svg>
-          <span class="hide-sm">Export PNG</span>
-        </button>
-
-        <button class="btn btn-ghost" id="exportBtn" type="button" title="Export all tabs and tiles as JSON">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span class="hide-sm">Export JSON</span>
-        </button>
-
-        <button class="btn btn-ghost" id="importBtn" type="button" title="Import board data from JSON">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          <span class="hide-sm">Import JSON</span>
-        </button>
-        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
-
-        <button class="btn btn-ghost btn-ghost-danger" id="resetBtn" type="button"
-          title="Clear the board (removes all tabs, tiles, and connections)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-            <path d="M10 11v6"></path>
-            <path d="M14 11v6"></path>
-          </svg>
-          <span class="hide-sm">Clear</span>
-        </button>
-
-        <button class="btn btn-ghost btn-help" id="helpBtn" type="button" title="What is this app? How do I use it?"
-          aria-label="Help: about this app and how to use it">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        </button>
-
-        <button class="btn btn-primary" id="newTileBtn" type="button" title="Add new tile (N)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-            stroke-linecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>New Tile</span>
-        </button>
+        <div class="tabs-menu-wrap" id="tabsMenuWrap" hidden>
+          <button class="btn-tabs-menu" id="tabsMenuBtn" type="button" title="Show all boards"
+            aria-label="Show all boards" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="tabs-menu-popover" id="tabsMenuPopover" role="menu" aria-label="All boards" hidden></div>
+        </div>
       </div>
     </header>
 
@@ -304,7 +337,7 @@
 
         <h3 class="help-section-title">Organizing &amp; saving</h3>
         <ul class="help-list">
-          <li>Use <strong>tabs</strong> to split your board into categories; double-click a tab to rename it.</li>
+          <li>Use <strong>tabs</strong> to split your board into categories; drag a tab to reorder it, or double-click to rename.</li>
           <li><strong>Auto-Save</strong> is on by default. Turn it off to save manually with <strong>Save</strong> (<code>Ctrl/Cmd + S</code>).</li>
           <li><strong>Export PNG</strong> captures the current tab as an image; <strong>Export/Import JSON</strong> backs up or restores the whole board.</li>
           <li><strong>Clear</strong> wipes the board and starts you with an empty canvas.</li>
