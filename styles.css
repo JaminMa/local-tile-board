@@ -779,36 +779,12 @@ textarea {
 }
 
 /* Tile Color Themes */
-.tile[data-color="slate"] {
-  --tile-bg: #171b26;
-  --tile-border: rgba(148, 163, 184, 0.18);
-  --tile-border-hover: rgba(148, 163, 184, 0.34);
-  --tile-accent: #64748b;
-  --tile-header-bg: rgba(148, 163, 184, 0.05);
-}
-
-.tile[data-color="indigo"] {
-  --tile-bg: #161b2e;
-  --tile-border: rgba(99, 102, 241, 0.28);
-  --tile-border-hover: rgba(129, 140, 248, 0.5);
-  --tile-accent: #6366f1;
-  --tile-header-bg: rgba(99, 102, 241, 0.09);
-}
-
-.tile[data-color="cyan"] {
-  --tile-bg: #122029;
-  --tile-border: rgba(34, 211, 238, 0.24);
-  --tile-border-hover: rgba(34, 211, 238, 0.45);
-  --tile-accent: #06b6d4;
-  --tile-header-bg: rgba(6, 182, 212, 0.08);
-}
-
-.tile[data-color="emerald"] {
-  --tile-bg: #12221d;
-  --tile-border: rgba(52, 211, 153, 0.24);
-  --tile-border-hover: rgba(52, 211, 153, 0.46);
-  --tile-accent: #10b981;
-  --tile-header-bg: rgba(16, 185, 129, 0.08);
+.tile[data-color="orange"] {
+  --tile-bg: #261a13;
+  --tile-border: rgba(251, 146, 60, 0.26);
+  --tile-border-hover: rgba(251, 146, 60, 0.48);
+  --tile-accent: #f97316;
+  --tile-header-bg: rgba(249, 115, 22, 0.08);
 }
 
 .tile[data-color="amber"] {
@@ -819,12 +795,100 @@ textarea {
   --tile-header-bg: rgba(245, 158, 11, 0.08);
 }
 
-.tile[data-color="rose"] {
-  --tile-bg: #25161b;
-  --tile-border: rgba(251, 113, 133, 0.26);
-  --tile-border-hover: rgba(251, 113, 133, 0.48);
-  --tile-accent: #f43f5e;
-  --tile-header-bg: rgba(244, 63, 94, 0.09);
+.tile[data-color="yellow"] {
+  --tile-bg: #232112;
+  --tile-border: rgba(250, 204, 21, 0.26);
+  --tile-border-hover: rgba(250, 204, 21, 0.48);
+  --tile-accent: #facc15;
+  --tile-header-bg: rgba(250, 204, 21, 0.08);
+}
+
+.tile[data-color="lime"] {
+  --tile-bg: #1b2213;
+  --tile-border: rgba(163, 230, 53, 0.24);
+  --tile-border-hover: rgba(163, 230, 53, 0.46);
+  --tile-accent: #84cc16;
+  --tile-header-bg: rgba(132, 204, 22, 0.08);
+}
+
+.tile[data-color="sage"] {
+  --tile-bg: #151f1a;
+  --tile-border: rgba(134, 184, 152, 0.23);
+  --tile-border-hover: rgba(134, 184, 152, 0.44);
+  --tile-accent: #6b9e7e;
+  --tile-header-bg: rgba(107, 158, 126, 0.08);
+}
+
+.tile[data-color="emerald"] {
+  --tile-bg: #12221d;
+  --tile-border: rgba(52, 211, 153, 0.24);
+  --tile-border-hover: rgba(52, 211, 153, 0.46);
+  --tile-accent: #10b981;
+  --tile-header-bg: rgba(16, 185, 129, 0.08);
+}
+
+.tile[data-color="mint"] {
+  --tile-bg: #13231e;
+  --tile-border: rgba(110, 231, 183, 0.24);
+  --tile-border-hover: rgba(110, 231, 183, 0.46);
+  --tile-accent: #6ee7b7;
+  --tile-header-bg: rgba(110, 231, 183, 0.08);
+}
+
+.tile[data-color="teal"] {
+  --tile-bg: #112222;
+  --tile-border: rgba(45, 212, 191, 0.24);
+  --tile-border-hover: rgba(45, 212, 191, 0.46);
+  --tile-accent: #14b8a6;
+  --tile-header-bg: rgba(20, 184, 166, 0.08);
+}
+
+.tile[data-color="cyan"] {
+  --tile-bg: #122029;
+  --tile-border: rgba(34, 211, 238, 0.24);
+  --tile-border-hover: rgba(34, 211, 238, 0.45);
+  --tile-accent: #06b6d4;
+  --tile-header-bg: rgba(6, 182, 212, 0.08);
+}
+
+.tile[data-color="sky"] {
+  --tile-bg: #121e2b;
+  --tile-border: rgba(56, 189, 248, 0.24);
+  --tile-border-hover: rgba(56, 189, 248, 0.46);
+  --tile-accent: #0ea5e9;
+  --tile-header-bg: rgba(14, 165, 233, 0.08);
+}
+
+.tile[data-color="ice"] {
+  --tile-bg: #13202a;
+  --tile-border: rgba(125, 211, 252, 0.24);
+  --tile-border-hover: rgba(125, 211, 252, 0.46);
+  --tile-accent: #7dd3fc;
+  --tile-header-bg: rgba(125, 211, 252, 0.08);
+}
+
+.tile[data-color="steel"] {
+  --tile-bg: #151c24;
+  --tile-border: rgba(124, 156, 186, 0.22);
+  --tile-border-hover: rgba(124, 156, 186, 0.42);
+  --tile-accent: #5c7c99;
+  --tile-header-bg: rgba(92, 124, 153, 0.08);
+}
+
+.tile[data-color="blue"] {
+  --tile-bg: #131c2e;
+  --tile-border: rgba(96, 165, 250, 0.26);
+  --tile-border-hover: rgba(96, 165, 250, 0.48);
+  --tile-accent: #3b82f6;
+  --tile-header-bg: rgba(59, 130, 246, 0.09);
+}
+
+.tile[data-color="indigo"] {
+  --tile-bg: #161b2e;
+  --tile-border: rgba(99, 102, 241, 0.28);
+  --tile-border-hover: rgba(129, 140, 248, 0.5);
+  --tile-accent: #6366f1;
+  --tile-header-bg: rgba(99, 102, 241, 0.09);
 }
 
 .tile[data-color="violet"] {
@@ -835,12 +899,76 @@ textarea {
   --tile-header-bg: rgba(139, 92, 246, 0.09);
 }
 
+.tile[data-color="lavender"] {
+  --tile-bg: #1c1929;
+  --tile-border: rgba(184, 168, 232, 0.24);
+  --tile-border-hover: rgba(184, 168, 232, 0.46);
+  --tile-accent: #b8a8e8;
+  --tile-header-bg: rgba(184, 168, 232, 0.08);
+}
+
+.tile[data-color="fuchsia"] {
+  --tile-bg: #221629;
+  --tile-border: rgba(232, 121, 249, 0.26);
+  --tile-border-hover: rgba(232, 121, 249, 0.48);
+  --tile-accent: #d946ef;
+  --tile-header-bg: rgba(217, 70, 239, 0.09);
+}
+
 .tile[data-color="pink"] {
   --tile-bg: #241624;
   --tile-border: rgba(244, 114, 182, 0.26);
   --tile-border-hover: rgba(244, 114, 182, 0.48);
   --tile-accent: #ec4899;
   --tile-header-bg: rgba(236, 72, 153, 0.08);
+}
+
+.tile[data-color="rose"] {
+  --tile-bg: #25161b;
+  --tile-border: rgba(251, 113, 133, 0.26);
+  --tile-border-hover: rgba(251, 113, 133, 0.48);
+  --tile-accent: #f43f5e;
+  --tile-header-bg: rgba(244, 63, 94, 0.09);
+}
+
+.tile[data-color="red"] {
+  --tile-bg: #261617;
+  --tile-border: rgba(248, 113, 113, 0.26);
+  --tile-border-hover: rgba(248, 113, 113, 0.48);
+  --tile-accent: #ef4444;
+  --tile-header-bg: rgba(239, 68, 68, 0.09);
+}
+
+.tile[data-color="silver"] {
+  --tile-bg: #191e28;
+  --tile-border: rgba(186, 198, 214, 0.22);
+  --tile-border-hover: rgba(186, 198, 214, 0.4);
+  --tile-accent: #94a3b8;
+  --tile-header-bg: rgba(148, 163, 184, 0.07);
+}
+
+.tile[data-color="slate"] {
+  --tile-bg: #171b26;
+  --tile-border: rgba(148, 163, 184, 0.18);
+  --tile-border-hover: rgba(148, 163, 184, 0.34);
+  --tile-accent: #64748b;
+  --tile-header-bg: rgba(148, 163, 184, 0.05);
+}
+
+.tile[data-color="graphite"] {
+  --tile-bg: #15161a;
+  --tile-border: rgba(113, 113, 122, 0.24);
+  --tile-border-hover: rgba(161, 161, 170, 0.4);
+  --tile-accent: #52525b;
+  --tile-header-bg: rgba(113, 113, 122, 0.07);
+}
+
+.tile[data-color="stone"] {
+  --tile-bg: #1d1b19;
+  --tile-border: rgba(168, 162, 158, 0.22);
+  --tile-border-hover: rgba(168, 162, 158, 0.42);
+  --tile-accent: #857f78;
+  --tile-header-bg: rgba(133, 127, 120, 0.07);
 }
 
 /* Tile Header */
@@ -1324,8 +1452,8 @@ textarea {
 }
 
 .color-picker-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(8, 28px);
   gap: 8px;
 }
 

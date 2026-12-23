@@ -23,7 +23,7 @@ This app is **local-first**—there is no backend, database, or login required. 
   - **Optional Body**: Supports Markdown (`**bold**`, `*italic*`, `` `code` ``, code blocks, lists, headings, blockquotes, links) and **interactive checkboxes** (`- [ ] Item`).
   - **Footer**: Automatic `Created` / `Updated` timestamps with full-date tooltips.
 - **Content-Aware Auto-Sizing & Manual Resize**: New/unresized tiles size themselves automatically from header and body length; drag the bottom-right corner handle to resize manually (double-click the handle to reset to auto-fit).
-- **Color Coding**: 8 dark-mode-friendly color themes selectable on creation, edit, or directly from a tile's color dot.
+- **Color Coding**: 24 dark-mode-friendly color themes selectable on creation, edit, or directly from a tile's color dot.
 - **Tile Connections**: Hover any tile to reveal edge connection dots (`top`, `right`, `bottom`, `left`), then drag a line to another tile. Click any connection line to switch between **Solid Arrow**, **Solid Line**, **Dotted Arrow**, and **Dotted Line**, flip arrow direction, or remove it.
 - **Category Tabs**: Create, switch, rename (double-click or pencil icon), and delete tabs to organize boards by category.
 - **Export PNG & JSON Backup**: Export the active tab as a trimmed, transparent-background `.png` image (cropped tightly around tiles and curves), or export/import full board backups as `.json`.

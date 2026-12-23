@@ -16,36 +16,12 @@
 
   const TILE_COLORS = [
     {
-      id: "slate",
-      label: "Slate",
-      hex: "#64748b",
-      bg: "#171b26",
-      border: "rgba(148, 163, 184, 0.22)",
-      headerBg: "rgba(148, 163, 184, 0.05)"
-    },
-    {
-      id: "indigo",
-      label: "Indigo",
-      hex: "#6366f1",
-      bg: "#161b2e",
-      border: "rgba(99, 102, 241, 0.3)",
-      headerBg: "rgba(99, 102, 241, 0.09)"
-    },
-    {
-      id: "cyan",
-      label: "Cyan",
-      hex: "#06b6d4",
-      bg: "#122029",
-      border: "rgba(34, 211, 238, 0.26)",
-      headerBg: "rgba(6, 182, 212, 0.08)"
-    },
-    {
-      id: "emerald",
-      label: "Emerald",
-      hex: "#10b981",
-      bg: "#12221d",
-      border: "rgba(52, 211, 153, 0.26)",
-      headerBg: "rgba(16, 185, 129, 0.08)"
+      id: "orange",
+      label: "Orange",
+      hex: "#f97316",
+      bg: "#261a13",
+      border: "rgba(251, 146, 60, 0.28)",
+      headerBg: "rgba(249, 115, 22, 0.08)"
     },
     {
       id: "amber",
@@ -56,12 +32,100 @@
       headerBg: "rgba(245, 158, 11, 0.08)"
     },
     {
-      id: "rose",
-      label: "Rose",
-      hex: "#f43f5e",
-      bg: "#25161b",
-      border: "rgba(251, 113, 133, 0.28)",
-      headerBg: "rgba(244, 63, 94, 0.09)"
+      id: "yellow",
+      label: "Yellow",
+      hex: "#facc15",
+      bg: "#232112",
+      border: "rgba(250, 204, 21, 0.28)",
+      headerBg: "rgba(250, 204, 21, 0.08)"
+    },
+    {
+      id: "lime",
+      label: "Lime",
+      hex: "#84cc16",
+      bg: "#1b2213",
+      border: "rgba(163, 230, 53, 0.26)",
+      headerBg: "rgba(132, 204, 22, 0.08)"
+    },
+    {
+      id: "sage",
+      label: "Sage",
+      hex: "#6b9e7e",
+      bg: "#151f1a",
+      border: "rgba(134, 184, 152, 0.25)",
+      headerBg: "rgba(107, 158, 126, 0.08)"
+    },
+    {
+      id: "emerald",
+      label: "Emerald",
+      hex: "#10b981",
+      bg: "#12221d",
+      border: "rgba(52, 211, 153, 0.26)",
+      headerBg: "rgba(16, 185, 129, 0.08)"
+    },
+    {
+      id: "mint",
+      label: "Mint",
+      hex: "#6ee7b7",
+      bg: "#13231e",
+      border: "rgba(110, 231, 183, 0.26)",
+      headerBg: "rgba(110, 231, 183, 0.08)"
+    },
+    {
+      id: "teal",
+      label: "Teal",
+      hex: "#14b8a6",
+      bg: "#112222",
+      border: "rgba(45, 212, 191, 0.26)",
+      headerBg: "rgba(20, 184, 166, 0.08)"
+    },
+    {
+      id: "cyan",
+      label: "Cyan",
+      hex: "#06b6d4",
+      bg: "#122029",
+      border: "rgba(34, 211, 238, 0.26)",
+      headerBg: "rgba(6, 182, 212, 0.08)"
+    },
+    {
+      id: "sky",
+      label: "Sky",
+      hex: "#0ea5e9",
+      bg: "#121e2b",
+      border: "rgba(56, 189, 248, 0.26)",
+      headerBg: "rgba(14, 165, 233, 0.08)"
+    },
+    {
+      id: "ice",
+      label: "Ice",
+      hex: "#7dd3fc",
+      bg: "#13202a",
+      border: "rgba(125, 211, 252, 0.26)",
+      headerBg: "rgba(125, 211, 252, 0.08)"
+    },
+    {
+      id: "steel",
+      label: "Steel",
+      hex: "#5c7c99",
+      bg: "#151c24",
+      border: "rgba(124, 156, 186, 0.24)",
+      headerBg: "rgba(92, 124, 153, 0.08)"
+    },
+    {
+      id: "blue",
+      label: "Blue",
+      hex: "#3b82f6",
+      bg: "#131c2e",
+      border: "rgba(96, 165, 250, 0.28)",
+      headerBg: "rgba(59, 130, 246, 0.09)"
+    },
+    {
+      id: "indigo",
+      label: "Indigo",
+      hex: "#6366f1",
+      bg: "#161b2e",
+      border: "rgba(99, 102, 241, 0.3)",
+      headerBg: "rgba(99, 102, 241, 0.09)"
     },
     {
       id: "violet",
@@ -72,12 +136,76 @@
       headerBg: "rgba(139, 92, 246, 0.09)"
     },
     {
+      id: "lavender",
+      label: "Lavender",
+      hex: "#b8a8e8",
+      bg: "#1c1929",
+      border: "rgba(184, 168, 232, 0.26)",
+      headerBg: "rgba(184, 168, 232, 0.08)"
+    },
+    {
+      id: "fuchsia",
+      label: "Fuchsia",
+      hex: "#d946ef",
+      bg: "#221629",
+      border: "rgba(232, 121, 249, 0.28)",
+      headerBg: "rgba(217, 70, 239, 0.09)"
+    },
+    {
       id: "pink",
       label: "Pink",
       hex: "#ec4899",
       bg: "#241624",
       border: "rgba(244, 114, 182, 0.28)",
       headerBg: "rgba(236, 72, 153, 0.08)"
+    },
+    {
+      id: "rose",
+      label: "Rose",
+      hex: "#f43f5e",
+      bg: "#25161b",
+      border: "rgba(251, 113, 133, 0.28)",
+      headerBg: "rgba(244, 63, 94, 0.09)"
+    },
+    {
+      id: "red",
+      label: "Red",
+      hex: "#ef4444",
+      bg: "#261617",
+      border: "rgba(248, 113, 113, 0.28)",
+      headerBg: "rgba(239, 68, 68, 0.09)"
+    },
+    {
+      id: "silver",
+      label: "Silver",
+      hex: "#94a3b8",
+      bg: "#191e28",
+      border: "rgba(186, 198, 214, 0.24)",
+      headerBg: "rgba(148, 163, 184, 0.07)"
+    },
+    {
+      id: "slate",
+      label: "Slate",
+      hex: "#64748b",
+      bg: "#171b26",
+      border: "rgba(148, 163, 184, 0.22)",
+      headerBg: "rgba(148, 163, 184, 0.05)"
+    },
+    {
+      id: "graphite",
+      label: "Graphite",
+      hex: "#52525b",
+      bg: "#15161a",
+      border: "rgba(113, 113, 122, 0.28)",
+      headerBg: "rgba(113, 113, 122, 0.07)"
+    },
+    {
+      id: "stone",
+      label: "Stone",
+      hex: "#857f78",
+      bg: "#1d1b19",
+      border: "rgba(168, 162, 158, 0.24)",
+      headerBg: "rgba(133, 127, 120, 0.07)"
     }
   ];
 
